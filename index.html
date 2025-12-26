@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المعرض الفني الافتراضي | Virtual Art Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-right: 2rem;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4ecdc4;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(10,10,10,0.9), rgba(30,30,30,0.8)), 
+                        url('https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=1600');
+            background-size: cover;
+            background-position: center;
+            padding: 0 5%;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(78, 205, 196, 0.5); }
+            to { text-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(69, 183, 209, 0.6); }
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            color: #ccc;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .gallery-container {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #fff;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        }
+
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 5rem;
+        }
+
+        .art-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .art-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .art-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .art-card:hover .art-img {
+            transform: scale(1.05);
+        }
+
+        .art-info {
+            padding: 1.5rem;
+        }
+
+        .art-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .art-artist {
+            color: #4ecdc4;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .art-desc {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+
+        .virtual-tour {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 4rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .tour-title {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tour-desc {
+            font-size: 1.1rem;
+            color: #ccc;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .room-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .room {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(45deg, rgba(255,107,107,0.1), rgba(78,205,196,0.1));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .room:hover {
+            border-color: #4ecdc4;
+            transform: scale(1.05);
+        }
+
+        footer {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 3rem 5%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #4ecdc4;
+        }
+
+        .copyright {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .art-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .room-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="logo">🖼️ GalleryV</div>
+        <div class="nav-links">
+            <a href="#home">الرئيسية</a>
+            <a href="#gallery">المعرض</a>
+            <a href="#tour">الجولة الافتراضية</a>
+            <a href="#about">من نحن</a>
+            <a href="#contact">اتصل بنا</a>
+        </div>
+    </nav>
+
+    <!-- قسم البطل -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>المعرض الفني الافتراضي</h1>
+            <p>استكشف عالم الفن الرقمي في رحلة بصرية فريدة. تجول بين قاعات افتراضية، شاهد أعمال فنانين عالميين، واشترِ تحفك المفضلة.</p>
+            <a href="#gallery" class="cta-button">ابدأ الرحلة</a>
+        </div>
+    </section>
+
+    <!-- قسم المعرض -->
+    <section class="gallery-container" id="gallery">
+        <h2 class="section-title">أبرز الأعمال الفنية</h2>
+        <div class="art-grid">
+            <!-- لوحة 1 -->
+            <div class="art-card">
+                <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=800" alt="لوحة فنية" class="art-img">
+                <div class="art-info">
+                    <h3 class="art-title">الكون الرقمي</h3>
+                    <p class="art-artist">سارة أحمد</p>
+                    <p class="art-desc">مزيج من الفن التقليدي والتقنيات الرقمية الحديثة</p>
+                    <div class="price">$2,500</div>
+                </div>
+            </div>
+
+            <!-- لوحة 2 -->
+            <div class="art-card">
+                <img src="https://images.unsplash.com/photo-1578301978018-3005759f48f7?auto=format&fit=crop&w=800" alt="لوحة فنية" class="art-img">
+                <div class="art-info">
+                    <h3 class="art-title">أمواج الضوء</h3>
+                    <p class="art-artist">محسن الكمالي</p>
+                    <p class="art-desc">تعبير تجريدي عن حركة الضوء في الفضاء</p>
+                    <div class="price">$3,200</div>
+                </div>
+            </div>
+
+            <!-- لوحة 3 -->
+            <div class="art-card">
+                <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w-800" alt="لوحة فنية" class="art-img">
+                <div class="art-info">
+                    <h3 class="art-title">حضارة المستقبل</h3>
+                    <p class="art-artist">ليلى الشرقاوي</p>
+                    <p class="art-desc">رؤية فنية لمستقبل المدن الذكية</p>
+                    <div class="price">$4,100</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الجولة الافتراضية -->
+    <section class="virtual-tour" id="tour">
+        <h2 class="tour-title">جولة افتراضية ثلاثية الأبعاد</h2>
+        <p class="tour-desc">تجول في معرضنا الافتراضي كما لو كنت هنا. اختر قاعة وابدأ رحلتك البصرية</p>
+        <div class="room-container">
+            <div class="room">🖼️ قاعة الفن الحديث</div>
+            <div class="room">🎨 قاعة الفن التجريدي</div>
+            <div class="room">✨ قاعة الفن الرقمي</div>
+            <div class="room">🖌️ قاعة الفن الكلاسيكي</div>
+        </div>
+    </section>
+
+    <!-- الفوتر -->
+    <footer id="contact">
+        <div class="footer-links">
+            <a href="#home">الرئيسية</a>
+            <a href="#gallery">المعرض</a>
+            <a href="#tour">الجولة</a>
+            <a href="#about">عن الموقع</a>
+            <a href="#privacy">الخصوصية</a>
+            <a href="#terms">الشروط</a>
+        </div>
+        <p class="copyright">© 2024 المعرض الفني الافتراضي. جميع الحقوق محفوظة.</p>
+        <p class="copyright">تم التصميم بتقنيات الويب الحديثة | يدعم جميع الأجهزة</p>
+    </footer>
+
+    <script>
+        // تأثيرات تفاعلية بسيطة
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // تفاعل مع الغرف
+        document.querySelectorAll('.room').forEach(room => {
+            room.addEventListener('click', function() {
+                alert('جاري تحميل الجولة الافتراضية في ' + this.textContent + '...');
+                // هنا يمكن إضافة كود ثلاثي الأبعاد حقيقي
+            });
+        });
+
+        // تأثير التمرير للشريط
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(10, 10, 10, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(10, 10, 10, 0.95)';
+            }
+        });
+    </script>
+</body>
+</html>
